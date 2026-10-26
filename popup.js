@@ -1,0 +1,99 @@
+const $ = (id) => document.getElementById(id);
+const slider = $("slider");
+
+const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+try {
+  $("site").textContent = new URL(tab.url).hostname;
+} catch {}
+
+const saved = await chrome.runtime.sendMessage({ type: "getVolume", tabId: tab.id });
+const { autoFullscreen = true } = await chrome.storage.local.get("autoFullscreen");
+$("auto").checked = autoFullscreen;
+
+let active = saved.volume !== null;
+let volume = saved.volume ?? saved.last ?? 100;
+
+render();
+
+function render() {
+  const v = active ? volume : 100;
+  document.body.classList.toggle("off", !active);
+  slider.value = v;
+  slider.style.setProperty("--fill", ((v - 100) / 5) + "%");
+  $("value").textContent = v;
+  $("reset").disabled = !active;
+  $("toggle").textContent = active ? "Выключить усиление" : "Включить усиление";
+  $("dot").setAttribute("aria-label", active ? "Усиление включено" : "Усиление выключено");
+}
+
+function showError(message) {
+  document.body.classList.add("error");
+  $("main").hidden = true;
+  $("footer").hidden = true;
+  $("error").hidden = false;
+  $("errorCode").textContent = message;
+}
+
+function hideError() {
+  document.body.classList.remove("error");
+  $("main").hidden = false;
+  $("footer").hidden = false;
+  $("error").hidden = true;
+}
+
+let busy = false;
+let pending = null;
+
+async function apply(v) {
+  pending = v;
+  if (busy) return;
+  busy = true;
+  while (pending !== null) {
+    const next = pending;
+    pending = null;
+    const res = await chrome.runtime.sendMessage({ type: "setVolume", tabId: tab.id, volume: next });
+    if (res?.error) {
+      pending = null;
+      active = false;
+      render();
+      showError(res.error);
+      break;
+    }
+  }
+  busy = false;
+}
+
+function setVolume(v) {
+  volume = Math.min(600, Math.max(100, v));
+  active = true;
+  render();
+  apply(volume);
+}
+
+slider.addEventListener("input", () => setVolume(Number(slider.value)));
+
+slider.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  setVolume((active ? volume : 100) + (e.deltaY < 0 ? 5 : -5));
+});
+
+$("reset").addEventListener("click", () => setVolume(100));
+
+$("toggle").addEventListener("click", async () => {
+  if (active) {
+    active = false;
+    render();
+    await chrome.runtime.sendMessage({ type: "stopVolume", tabId: tab.id, last: volume });
+  } else {
+    setVolume(volume);
+  }
+});
+
+$("auto").addEventListener("change", (e) => {
+  chrome.storage.local.set({ autoFullscreen: e.target.checked });
+});
+
+$("retry").addEventListener("click", () => {
+  hideError();
+  setVolume(volume);
+});

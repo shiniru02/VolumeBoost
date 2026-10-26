@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #18191C;
+    --surface: #1F2024;
+    --button: #222428;
+    --border: #2C2E33;
+    --border-hover: #3A3D44;
+    --text: #E6E7E9;
+    --text-2: #C5C8CD;
+    --muted: #8B9098;
+    --off: #44474E;
+    --accent: #8AB4F8;
+    --error: #F28B82;
+    --sans: Inter, "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    width: 280px;
+    margin: 0;
+    padding: 14px 16px;
+    background: var(--bg);
+    color: var(--text);
+    font: 12px var(--sans);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  [hidden] { display: none !important; }
+
+  .head { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .titles { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .name { font-weight: 600; font-size: 13px; line-height: 16px; }
+  .site { color: var(--muted); font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  body.off .dot { background: var(--off); }
+  body.error .dot { background: var(--error); }
+
+  .main { display: flex; flex-direction: column; gap: 14px; }
+  .readout { display: flex; align-items: baseline; justify-content: center; gap: 3px; font-family: var(--mono); }
+  .readout b { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 36px; }
+  .readout span { font-size: 14px; color: var(--muted); }
+  body.off .readout { color: var(--muted); }
+
+  .scale-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    margin: 5px 0;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    background: linear-gradient(to right, var(--accent) 0 var(--fill, 0%), var(--border) var(--fill, 0%) 100%);
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 0;
+  }
+  .range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--border-hover); }
+  body.off .range { background: var(--border); }
+  body.off .range::-webkit-slider-thumb { background: var(--muted); }
+  .scale { display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--muted); }
+
+  .center { display: flex; justify-content: center; }
+  button {
+    font: 500 12px var(--sans);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover:not(:disabled) { background: #2A2C31; border-color: var(--border-hover); }
+  button:focus-visible { outline: 2px solid var(--border-hover); outline-offset: 1px; }
+  .reset {
+    height: 28px;
+    padding: 0 14px;
+    background: var(--button);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .reset:disabled { background: #1C1D21; color: #6B7078; cursor: default; }
+  .wide { height: 30px; width: 100%; }
+
+  .footer { display: flex; flex-direction: column; gap: 10px; }
+  .row {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .row span { display: flex; align-items: center; gap: 8px; }
+  .switch {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 18px;
+    margin: 0;
+    border-radius: 9px;
+    background: var(--border-hover);
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .switch::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--text-2);
+    transition: transform .15s, background .15s;
+  }
+  .switch:checked { background: var(--accent); }
+  .switch:checked::before { transform: translateX(12px); background: var(--bg); }
+  .switch:focus-visible { outline: 2px solid #5A5F68; outline-offset: 2px; }
+
+  .error-box { min-height: 150px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .error-box strong { font-size: 13px; font-weight: 600; }
+  .error-box p { margin: 0; line-height: 1.5; color: var(--text-2); }
+  .error-box code { margin-top: 4px; font: 500 10px var(--mono); color: var(--muted); word-break: break-word; }
+  .error-box button { margin-top: 10px; }
+</style>
+</head>
+<body class="off">
+  <div class="head">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2.2L8 3.5v9L4.7 10H2.5z"/><path d="M10.5 6a2.8 2.8 0 0 1 0 4M12.5 4a5.6 5.6 0 0 1 0 8"/></svg>
+      <div class="titles">
+        <span class="name">Volume Boost</span>
+        <span class="site" id="site"></span>
+      </div>
+    </div>
+    <span class="dot" id="dot" role="img" aria-label="Усиление выключено"></span>
+  </div>
+
+  <div class="main" id="main">
+    <div class="readout"><b id="value">100</b><span>%</span></div>
+
+    <div class="scale-wrap">
+      <label for="slider" hidden>Громкость</label>
+      <input id="slider" class="range" type="range" min="100" max="600" step="1" value="100" aria-label="Громкость">
+      <div class="scale"><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span><span>600</span></div>
+    </div>
+
+    <div class="center">
+      <button class="reset" id="reset">
+        <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2.5 2.5v3h3"/></svg>
+        Сбросить
+      </button>
+    </div>
+  </div>
+
+  <div class="footer" id="footer">
+    <label class="row">
+      <span>
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="#8B9098" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10"/></svg>
+        Авто полный экран
+      </span>
+      <input class="switch" id="auto" type="checkbox" checked>
+    </label>
+    <button class="wide" id="toggle">Включить усиление</button>
+  </div>
+
+  <div class="error-box" id="error" hidden>
+    <strong>Звук вкладки уже занят</strong>
+    <p>Его забрало другое расширение, например Volume Master. Выключите его на этой вкладке и попробуйте снова.</p>
+    <code id="errorCode"></code>
+    <button class="wide" id="retry">Попробовать снова</button>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

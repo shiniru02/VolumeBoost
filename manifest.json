@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Volume Boost",
+  "version": "1.2",
+  "description": "Усиливает громкость вкладки до 600 % и разворачивает окно Chrome, когда плеер уходит в полный экран.",
+  "permissions": ["storage", "tabCapture", "offscreen", "activeTab"],
+  "icons": {
+    "16": "icons/light-16.png",
+    "32": "icons/light-32.png",
+    "48": "icons/light-48.png",
+    "128": "icons/light-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Громкость вкладки",
+    "default_icon": {
+      "16": "icons/light-16.png",
+      "32": "icons/light-32.png",
+      "48": "icons/light-48.png",
+      "128": "icons/light-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}
