@@ -37,9 +37,6 @@
   .titles { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .name { font-weight: 600; font-size: 13px; line-height: 16px; }
   .site { color: var(--muted); font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-  body.off .dot { background: var(--off); }
-  body.error .dot { background: var(--error); }
 
   .main { display: flex; flex-direction: column; gap: 14px; }
   .readout { display: flex; align-items: baseline; justify-content: center; gap: 3px; font-family: var(--mono); }
@@ -154,7 +151,8 @@
         <span class="site" id="site"></span>
       </div>
     </div>
-    <span class="dot" id="dot" role="img" aria-label="Усиление выключено"></span>
+    <input class="switch" id="power" type="checkbox" aria-label="Усиление" title="Усиление">
+
   </div>
 
   <div class="main" id="main">
@@ -182,7 +180,6 @@
       </span>
       <input class="switch" id="auto" type="checkbox" checked>
     </label>
-    <button class="wide" id="toggle">Включить усиление</button>
   </div>
 
   <div class="error-box" id="error" hidden>

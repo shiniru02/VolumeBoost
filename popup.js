@@ -22,8 +22,7 @@ function render() {
   slider.style.setProperty("--fill", ((v - 100) / 5) + "%");
   $("value").textContent = v;
   $("reset").disabled = !active;
-  $("toggle").textContent = active ? "Выключить усиление" : "Включить усиление";
-  $("dot").setAttribute("aria-label", active ? "Усиление включено" : "Усиление выключено");
+  $("power").checked = active;
 }
 
 function showError(message) {
@@ -79,13 +78,14 @@ slider.addEventListener("wheel", (e) => {
 
 $("reset").addEventListener("click", () => setVolume(100));
 
-$("toggle").addEventListener("click", async () => {
-  if (active) {
+$("power").addEventListener("change", async (e) => {
+  if (e.target.checked) {
+    hideError();
+    setVolume(volume);
+  } else {
     active = false;
     render();
     await chrome.runtime.sendMessage({ type: "stopVolume", tabId: tab.id, last: volume });
-  } else {
-    setVolume(volume);
   }
 });
 
