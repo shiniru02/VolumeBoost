@@ -1,0 +1,50 @@
+name: Release
+
+# Собирает ZIP расширения и публикует релиз vX.Y (версия из manifest.json).
+# Срабатывает при пуше в main; если релиз с такой версией уже есть — ничего не делает.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Версия из manifest.json
+        id: v
+        run: echo "version=$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Проверить, есть ли уже релиз
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "yes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Собрать ZIP
+        if: steps.exists.outputs.yes == 'false'
+        run: |
+          mkdir -p dist/VolumeBoost
+          git archive HEAD -- manifest.json background.js content.js offscreen.html offscreen.js popup.html popup.js icons \
+            | tar -x -C dist/VolumeBoost
+          cd dist && zip -qr "VolumeBoost-v${{ steps.v.outputs.version }}.zip" VolumeBoost
+
+      - name: Опубликовать релиз
+        if: steps.exists.outputs.yes == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          sed "s/{{VERSION}}/$V/g" .github/release-notes.md > notes.md
+          gh release create "v$V" "dist/VolumeBoost-v$V.zip" \
+            --target "$GITHUB_SHA" --title "Volume Boost $V" --notes-file notes.md
