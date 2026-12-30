@@ -68,7 +68,7 @@
   .range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--border-hover); }
   body.off .range { background: var(--border); }
   body.off .range::-webkit-slider-thumb { background: var(--muted); }
-  .scale { display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--muted); }
+  .scale { display: flex; gap: 6px; }
 
   .center { display: flex; justify-content: center; }
   button {
@@ -92,6 +92,7 @@
     gap: 6px;
   }
   .reset:disabled { background: #1C1D21; color: #6B7078; cursor: default; }
+  .scale button { flex: 1; height: 24px; padding: 0; font: 10px var(--mono); color: var(--muted); }
   .wide { height: 30px; width: 100%; }
 
   .footer { display: flex; flex-direction: column; gap: 10px; }
@@ -161,7 +162,14 @@
     <div class="scale-wrap">
       <label for="slider" hidden>Громкость</label>
       <input id="slider" class="range" type="range" min="100" max="600" step="1" value="100" aria-label="Громкость">
-      <div class="scale"><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span><span>600</span></div>
+      <div class="scale" id="scale">
+        <button value="100" aria-label="100 %">100</button>
+        <button value="200" aria-label="200 %">200</button>
+        <button value="300" aria-label="300 %">300</button>
+        <button value="400" aria-label="400 %">400</button>
+        <button value="500" aria-label="500 %">500</button>
+        <button value="600" aria-label="600 %">600</button>
+      </div>
     </div>
 
     <div class="center">
