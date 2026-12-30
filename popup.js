@@ -76,6 +76,11 @@ slider.addEventListener("wheel", (e) => {
   setVolume((active ? volume : 100) + (e.deltaY < 0 ? 5 : -5));
 });
 
+$("scale").addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (button) setVolume(Number(button.value));
+});
+
 $("reset").addEventListener("click", () => setVolume(100));
 
 $("power").addEventListener("change", async (e) => {
