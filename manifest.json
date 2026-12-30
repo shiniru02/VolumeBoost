@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Volume Boost",
-  "version": "1.3",
-  "description": "Усиливает громкость вкладки до 600 % и разворачивает окно Chrome, когда плеер уходит в полный экран.",
+  "version": "1.4",
+  "description": "Усиливает громкость вкладки до 350 % и разворачивает окно Chrome, когда плеер уходит в полный экран.",
   "permissions": ["storage", "tabCapture", "offscreen", "activeTab"],
   "icons": {
     "16": "icons/light-16.png",

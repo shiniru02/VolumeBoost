@@ -44,17 +44,22 @@
   .readout span { font-size: 14px; color: var(--muted); }
   body.off .readout { color: var(--muted); }
 
-  .scale-wrap { display: flex; flex-direction: column; gap: 6px; }
+  /* --edge — середина крайней кнопки: ползунок ходит от первой до последней, полоска остаётся во всю ширину */
+  .scale-wrap { --gap: 6px; --edge: calc((100% - 5 * var(--gap)) / 12); display: flex; flex-direction: column; gap: 6px; }
   .range {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
     height: 4px;
+    position: relative;
+    z-index: 1;
     margin: 5px 0;
+    padding: 0 calc(var(--edge) - 7px);
     border-radius: 2px;
     outline: none;
     cursor: pointer;
-    background: linear-gradient(to right, var(--accent) 0 var(--fill, 0%), var(--border) var(--fill, 0%) 100%);
+    --stop: calc(var(--edge) + var(--fill, 0) * (100% - 2 * var(--edge)));
+    background: linear-gradient(to right, var(--accent) 0 var(--stop), var(--border) var(--stop) 100%);
   }
   .range::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -68,7 +73,7 @@
   .range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--border-hover); }
   body.off .range { background: var(--border); }
   body.off .range::-webkit-slider-thumb { background: var(--muted); }
-  .scale { display: flex; gap: 6px; }
+  .scale { display: flex; gap: var(--gap); }
 
   .center { display: flex; justify-content: center; }
   button {
@@ -92,7 +97,17 @@
     gap: 6px;
   }
   .reset:disabled { background: #1C1D21; color: #6B7078; cursor: default; }
-  .scale button { flex: 1; height: 24px; padding: 0; font: 10px var(--mono); color: var(--muted); }
+  .scale button { position: relative; flex: 1; height: 24px; padding: 0; font: 10px var(--mono); color: var(--muted); }
+  .scale button::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - .5px);
+    bottom: calc(100% + 1px);
+    height: 11px;
+    border-left: 1px solid;
+    border-color: inherit;
+    pointer-events: none;
+  }
   .wide { height: 30px; width: 100%; }
 
   .footer { display: flex; flex-direction: column; gap: 10px; }
@@ -161,14 +176,14 @@
 
     <div class="scale-wrap">
       <label for="slider" hidden>Громкость</label>
-      <input id="slider" class="range" type="range" min="100" max="600" step="1" value="100" aria-label="Громкость">
+      <input id="slider" class="range" type="range" min="100" max="350" step="1" value="100" aria-label="Громкость">
       <div class="scale" id="scale">
         <button value="100" aria-label="100 %">100</button>
+        <button value="150" aria-label="150 %">150</button>
         <button value="200" aria-label="200 %">200</button>
+        <button value="250" aria-label="250 %">250</button>
         <button value="300" aria-label="300 %">300</button>
-        <button value="400" aria-label="400 %">400</button>
-        <button value="500" aria-label="500 %">500</button>
-        <button value="600" aria-label="600 %">600</button>
+        <button value="350" aria-label="350 %">350</button>
       </div>
     </div>
 

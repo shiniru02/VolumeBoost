@@ -1,5 +1,8 @@
 const $ = (id) => document.getElementById(id);
 const slider = $("slider");
+const MIN = 100;
+const MAX = 350;
+const clamp = (v) => Math.min(MAX, Math.max(MIN, v));
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 try {
@@ -11,7 +14,7 @@ const { autoFullscreen = true } = await chrome.storage.local.get("autoFullscreen
 $("auto").checked = autoFullscreen;
 
 let active = saved.volume !== null;
-let volume = saved.volume ?? saved.last ?? 100;
+let volume = clamp(saved.volume ?? saved.last ?? MIN);
 
 render();
 
@@ -19,7 +22,7 @@ function render() {
   const v = active ? volume : 100;
   document.body.classList.toggle("off", !active);
   slider.value = v;
-  slider.style.setProperty("--fill", ((v - 100) / 5) + "%");
+  slider.style.setProperty("--fill", (v - MIN) / (MAX - MIN));
   $("value").textContent = v;
   $("reset").disabled = !active;
   $("power").checked = active;
@@ -63,7 +66,7 @@ async function apply(v) {
 }
 
 function setVolume(v) {
-  volume = Math.min(600, Math.max(100, v));
+  volume = clamp(v);
   active = true;
   render();
   apply(volume);
